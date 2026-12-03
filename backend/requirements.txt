@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+redis
+langgraph
+langchain
+langchain-openai
+openai
+httpx
+pytest
+pytest-asyncio
