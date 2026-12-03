@@ -55,3 +55,13 @@ npm run dev
 - UI: http://localhost:5173  
 
 Copy `.env.example` → `.env` and fill in secrets before using LLM features.
+
+## Transaction Agent
+
+The backend includes a read-only **Transaction Agent** for natural-language
+payment history queries (English / Hindi / Hinglish).
+
+- Docs: `backend/docs/transaction_agent.md`
+- Chat API: `POST /api/v1/chat` with header `X-User-Id`
+- Evals: `evaluations/transaction_agent_cases.json`
+
