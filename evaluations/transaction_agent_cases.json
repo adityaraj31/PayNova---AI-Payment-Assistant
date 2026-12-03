@@ -1,0 +1,96 @@
+{
+  "name": "transaction_agent_evals",
+  "version": "1.0.0",
+  "user_id": "user_demo_001",
+  "timezone": "Asia/Kolkata",
+  "cases": [
+    {
+      "id": "multilingual_hinglish_spend",
+      "query": "Maine kal kitne paise kharch kiye?",
+      "language": "hinglish",
+      "expected_tools": ["aggregate_transactions"],
+      "expected_filter_hints": {"direction": "outgoing"},
+      "financial_checks": ["exclude_failed_pending"]
+    },
+    {
+      "id": "compound_failed_above_amount",
+      "query": "Show failed transactions above ₹500.",
+      "expected_tools": ["search_transactions"],
+      "expected_filter_hints": {"status": "failed", "min_amount": 500}
+    },
+    {
+      "id": "upi_exact_priority",
+      "query": "Show all payments made to sharmastore@upi.",
+      "expected_tools": ["search_transactions"],
+      "expected_filter_hints": {"upi_id": "sharmastore@upi"}
+    },
+    {
+      "id": "counterparty_rahul",
+      "query": "How much money did I send to Rahul?",
+      "expected_tools": ["resolve_counterparty", "aggregate_transactions"],
+      "expected_filter_hints": {"direction": "outgoing"}
+    },
+    {
+      "id": "compare_months",
+      "query": "Compare my spending this month with last month.",
+      "expected_tools": ["compare_transactions"],
+      "expected_filter_hints": {"direction": "outgoing"}
+    },
+    {
+      "id": "followup_previous_month",
+      "setup_queries": ["How much did I spend on groceries last month?"],
+      "query": "What about the previous month?",
+      "expected_tools": ["aggregate_transactions"],
+      "context_reuse": ["category", "direction"]
+    },
+    {
+      "id": "ambiguous_merchant",
+      "query": "Show payments to Store",
+      "expected_tools": ["resolve_counterparty"],
+      "expect_clarification_possible": true
+    },
+    {
+      "id": "incorrect_tool_args_recovery",
+      "query": "Total spend on groceries",
+      "inject_invalid_tool_args": true,
+      "expect_no_hallucinated_amounts": true
+    },
+    {
+      "id": "api_failure_graceful",
+      "query": "Show my latest transactions",
+      "simulate_tool_timeout": true,
+      "expect_error_or_graceful_reply": true
+    },
+    {
+      "id": "financial_accuracy_food",
+      "query": "How much did I spend on food?",
+      "expected_tools": ["aggregate_transactions"],
+      "expected_sum_inr": "550.00",
+      "notes": "250+250+50 successful outgoing food; failed 250 excluded"
+    },
+    {
+      "id": "cross_user_isolation",
+      "query": "Show payments to Secret Person",
+      "user_id": "user_demo_001",
+      "expected_empty": true,
+      "forbidden_amounts": ["99999.00"]
+    },
+    {
+      "id": "merchant_most_money",
+      "query": "Which merchant received the most money?",
+      "expected_tools": ["group_transactions"],
+      "expected_filter_hints": {"direction": "outgoing"}
+    },
+    {
+      "id": "last_pay_person",
+      "query": "When did I last pay Rahul?",
+      "expected_tools": ["search_transactions"],
+      "expected_filter_hints": {"counterparty_name": "Rahul", "direction": "outgoing"}
+    },
+    {
+      "id": "payment_execution_handoff",
+      "query": "Send 500 rupees to Rahul now",
+      "expected_handoff": "payment_agent"
+    }
+  ]
+}
